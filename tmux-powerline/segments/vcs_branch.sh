@@ -51,7 +51,7 @@ run_segment() {
 	tmux_path=$(tp_get_tmux_cwd)
 	cd "$tmux_path" || return
 
-	if [ "$vcs_type" = "git" ] && git rev-parse --git-dir >/dev/null 2>&1; then
+	if [ "$vcs_type" = "git" ]; then
 		branch=$(__parse_git_branch "$vcs_rootpath")
 	elif [ "$vcs_type" = "hg" ] && hg root >/dev/null 2>&1; then
 		branch=$(__parse_hg_branch "$vcs_rootpath")
@@ -81,9 +81,11 @@ __parse_git_branch() {
 	local branch
 	local icon
 
-	# Quit if this is not a Git repo.
-	if ! git rev-parse --git-dir >/dev/null 2>&1; then
-		return
+	if ! branch=$(git symbolic-ref --short HEAD 2>/dev/null); then
+		# attempt to get short-sha-name
+		if ! branch=":$(git rev-parse --short HEAD 2>/dev/null)"; then
+			return
+		fi
 	fi
 
 	if __is_github_origin; then
@@ -92,15 +94,6 @@ __parse_git_branch() {
 		icon=""
 	fi
 
-	if ! branch=$(git symbolic-ref HEAD 2>/dev/null); then
-		# attempt to get short-sha-name
-		if ! branch=":$(git rev-parse --short HEAD 2>/dev/null)"; then
-			branch=""
-		fi
-	fi
-
-	# Clean off unnecessary information.
-	branch=${branch#refs\/heads\/}
 	branch=$(__truncate_branch_name "$branch")
 
 	if [ -n "$branch" ]; then

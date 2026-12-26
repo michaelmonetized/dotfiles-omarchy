@@ -24,7 +24,6 @@ run_segment() {
 }
 
 __parse_git_stats() {
-	[[ -z $(git rev-parse --git-dir 2>/dev/null) ]] && return
 	local git_rev
 	git_rev=$(git rev-parse --short HEAD 2>/dev/null)
 	if [ -z "$git_rev" ]; then
