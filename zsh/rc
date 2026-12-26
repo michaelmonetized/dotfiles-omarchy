@@ -77,6 +77,5 @@ export PATH="$HOME/.vite-plus/bin:$PATH"
 
 # >>> grok installer >>>
 export PATH="$HOME/.grok/bin:$PATH"
-fpath=(~/.grok/completions/zsh $fpath)
-autoload -Uz compinit && compinit -C
+# grok completions fpath + compinit handled once in zsh/zinit
 # <<< grok installer <<<
