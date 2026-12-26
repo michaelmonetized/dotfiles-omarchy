@@ -1,14 +1,31 @@
-eval "$(fzf --zsh)"
-eval "$(zoxide init --cmd cd zsh)"
+_zsh_cache_init() {
+  local name="$1" bin="$2"
+  shift 2
+  local bin_path cache_dir cache_file tmp_file
+  bin_path="$(command -v "$bin" 2>/dev/null)" || return 1
+  cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/init"
+  cache_file="$cache_dir/${name}.zsh"
+  if [[ ! -s "$cache_file" || "$bin_path" -nt "$cache_file" ]]; then
+    mkdir -p "$cache_dir"
+    tmp_file="${cache_file}.$$"
+    "$@" >| "$tmp_file" && mv -f "$tmp_file" "$cache_file" || { rm -f "$tmp_file"; return 1; }
+  fi
+  source "$cache_file"
+}
+
+_zsh_cache_init fzf fzf fzf --zsh
+_zsh_cache_init zoxide zoxide zoxide init --cmd cd zsh
 
 if command -v thefuck >/dev/null 2>&1; then
-  eval "$(thefuck --alias)"
-  eval "$(thefuck --alias fk)"
+  _zsh_cache_init thefuck-fuck thefuck thefuck --alias
+  _zsh_cache_init thefuck-fk thefuck thefuck --alias fk
 fi
 
 if command -v atuin >/dev/null 2>&1; then
-  eval "$(atuin init zsh)"
+  _zsh_cache_init atuin atuin atuin init zsh
 fi
+
+unfunction _zsh_cache_init 2>/dev/null
 
 zcd() {
   if [ "$#" -eq 0 ]; then
